@@ -39,6 +39,7 @@
     --online-bg: light-dark(#e7f2e8, #1f3328);
     --notice-bg: light-dark(#fff7ea, #2a221a);
     --legal-to: light-dark(#f5e6d1, #2b2219);
+    --danger: light-dark(#b3261e, #ff8f85);
     --shadow: 0 24px 70px light-dark(rgba(80, 55, 28, .12), rgba(0, 0, 0, .4));
     --shadow-card: 0 20px 45px light-dark(rgba(78, 55, 32, .09), rgba(0, 0, 0, .35));
     --shadow-header: 0 10px 35px light-dark(rgba(70, 50, 30, .07), rgba(0, 0, 0, .3));
@@ -89,6 +90,7 @@
         --online-bg: #e7f2e8;
         --notice-bg: #fff7ea;
         --legal-to: #f5e6d1;
+        --danger: #b3261e;
         --shadow: 0 24px 70px rgba(80, 55, 28, .12);
         --shadow-card: 0 20px 45px rgba(78, 55, 32, .09);
         --shadow-header: 0 10px 35px rgba(70, 50, 30, .07);

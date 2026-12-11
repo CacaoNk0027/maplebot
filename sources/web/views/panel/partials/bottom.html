@@ -1,0 +1,26 @@
+    </main>
+
+    <footer class="site-footer">
+        <div class="page-shell footer-layout">
+            <div class="footer-brand">
+                <a class="brand" href="/"><img src="/images/mapleavatar-96.webp" alt="" width="40"
+                        height="40"><span>Maple</span></a>
+                <p>Una compañera para tu comunidad de Discord.</p>
+            </div>
+            <nav aria-label="Enlaces del pie de página">
+                <a href="/comandos">Comandos</a>
+                <a href="https://discord.gg/E3kzS5cYzN" target="_blank" rel="noreferrer">Soporte</a>
+                <a href="/donations">Donar</a>
+                <a href="/privacy">Privacidad</a>
+                <a href="/terms">Términos</a>
+            </nav>
+            <p class="copyright">© <%= new Date().getFullYear() %> Maple Bot</p>
+        </div>
+    </footer>
+
+    <script src="/js/index.js?v=<%= assetVersion %>" defer></script>
+    <script src="/js/panel.js?v=<%= assetVersion %>" defer></script>
+    <script src="/js/theme.js?v=<%= assetVersion %>" defer></script>
+</body>
+
+</html>

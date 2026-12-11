@@ -1,0 +1,31 @@
+<%_ const why = typeof reason !== 'undefined' ? reason : 'config' _%>
+<%- include('partials/top.html', { title: 'No disponible' }) %>
+        <section class="pnl-hero">
+            <p class="eyebrow"><span></span> Panel de Maple</p>
+            <%_ if (why === 'discord') { _%>
+            <h1>Discord no respondió.</h1>
+            <p class="pnl-lead">No pudimos consultar tu cuenta en Discord. Suele arreglarse solo: vuelve a intentarlo en
+                un momento.</p>
+            <a class="button" href="/panel">Volver a intentarlo</a>
+            <%_ } else if (why === 'ratelimit') { _%>
+            <%_ const wait = retryAfter < 60 ? [retryAfter, 'segundo'] : [Math.ceil(retryAfter / 60), 'minuto'] _%>
+            <h1>Discord pide una pausa.</h1>
+            <p class="pnl-lead">Está recibiendo demasiadas peticiones. Vuelve a intentarlo dentro de
+                <%= wait[0] %> <%= wait[1] %><%= wait[0] === 1 ? '' : 's' %>.</p>
+            <a class="button" href="<%= retryPath %>">Volver a intentarlo</a>
+            <%_ } else if (why === 'csrf') { _%>
+            <h1>Ese formulario caducó.</h1>
+            <p class="pnl-lead">Por seguridad, no se guardó nada. Vuelve a abrir la página y repite el cambio.</p>
+            <a class="button" href="/panel">Volver al panel</a>
+            <%_ } else if (why === 'notfound') { _%>
+            <h1>Esa página no existe.</h1>
+            <p class="pnl-lead">Elige un servidor desde tu lista.</p>
+            <a class="button" href="/panel">Ver mis servidores</a>
+            <%_ } else { _%>
+            <h1>El panel no está disponible ahora mismo.</h1>
+            <p class="pnl-lead">Mientras tanto, puedes configurar Maple con sus comandos: <code translate="no">prefix</code> y
+                <code translate="no">language</code>.</p>
+            <a class="button button-secondary" href="/comandos">Ver los comandos</a>
+            <%_ } _%>
+        </section>
+<%- include('partials/bottom.html') %>

@@ -32,10 +32,12 @@ const event = {
     }
 };
 async function slash_command(interaction) {
-    const locale = await (0, config_1._locale)(interaction.guild);
     let commands = await (0, command_handler_1.load_commands)();
     let command = commands.get(interaction.commandName);
+    // El idioma puede salir de la base: se pide solo si hace falta, para no gastar
+    // en él los 3 s que Discord da para contestar.
     if (!command) {
+        const locale = await (0, config_1._locale)(interaction.guild);
         await (0, config_1.send)(interaction, 'warn', (0, config_1.text)(locale, 'interaction.command.unknown'), true);
         return;
     }
@@ -52,8 +54,14 @@ async function slash_command(interaction) {
         }
     }
     catch (error) {
+        // Contestar otra vez solo daría el mismo error.
+        if ((0, config_1.isExpiredInteraction)(error)) {
+            console.warn(`[InteractionCreate:WARN]! /${interaction.commandName}: Discord no recibió la respuesta a tiempo (${Date.now() - interaction.createdTimestamp} ms desde que se usó).`);
+            return;
+        }
         console.error('[InteractionCreate:ERR]! ha ocurrido un error al ejecutar un comando:', error);
         try {
+            const locale = await (0, config_1._locale)(interaction.guild);
             await (0, config_1.send)(interaction, 'error', (0, config_1.text)(locale, 'reply.error'), true);
         }
         catch (replyError) {

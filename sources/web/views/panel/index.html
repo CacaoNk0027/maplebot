@@ -1,0 +1,31 @@
+<%- include('partials/top.html', { title: 'Mis servidores' }) %>
+        <section class="pnl-head">
+            <p class="eyebrow"><span></span> Panel de Maple</p>
+            <h1>Tus servidores</h1>
+            <p class="pnl-lead">Los servidores donde puedes gestionar la configuración. Primero los que ya tienen a Maple.</p>
+        </section>
+
+        <%_ if (guilds.length === 0) { _%>
+        <p class="pnl-empty">No administras ningún servidor. Para configurar Maple necesitas el permiso
+            <strong>Gestionar servidor</strong> en él.</p>
+        <%_ } else { _%>
+        <ul class="pnl-guilds">
+            <%_ for (const guild of guilds) { _%>
+            <li class="pnl-guild<%= guild.hasMaple ? '' : ' pnl-guild-absent' %>">
+                <%_ if (guild.icon) { _%>
+                <img class="pnl-guild-icon" src="<%= guild.icon %>" alt="" width="56" height="56" loading="lazy">
+                <%_ } else { _%>
+                <span class="pnl-guild-icon pnl-guild-initials" aria-hidden="true"><%= guild.initials %></span>
+                <%_ } _%>
+                <span class="pnl-guild-name"><%= guild.name %></span>
+                <%_ if (guild.hasMaple) { _%>
+                <a class="button button-small" href="/panel/<%= guild.id %>">Configurar<span class="sr-only"> <%= guild.name %></span></a>
+                <%_ } else { _%>
+                <a class="button button-small button-secondary" href="<%= guild.invite %>" target="_blank"
+                    rel="noreferrer">Invitar a Maple<span class="sr-only"> a <%= guild.name %></span></a>
+                <%_ } _%>
+            </li>
+            <%_ } _%>
+        </ul>
+        <%_ } _%>
+<%- include('partials/bottom.html') %>

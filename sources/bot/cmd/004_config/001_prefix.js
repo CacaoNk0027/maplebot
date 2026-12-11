@@ -8,7 +8,7 @@ const discord_js_1 = require("discord.js");
 const Guild_1 = __importDefault(require("../../../shared/bot/models/Guild"));
 const command_data_1 = __importDefault(require("../../structs/command_data"));
 const config_1 = require("../../config/config");
-const DEFAULT_PREFIX = 'm!';
+const prefix_1 = require("../../../shared/bot/prefix");
 const command = {
     data: new command_data_1.default()
         .setName('prefix')
@@ -42,7 +42,7 @@ async function response(caller, requestedPrefix) {
             return;
         }
         const storedPrefix = await Guild_1.default.getPrefix(caller.guildId);
-        const currentPrefix = storedPrefix ?? DEFAULT_PREFIX;
+        const currentPrefix = storedPrefix ?? prefix_1.DEFAULT_PREFIX;
         if (!requestedPrefix) {
             await caller.reply({
                 embeds: [{
@@ -61,20 +61,19 @@ async function response(caller, requestedPrefix) {
             });
             return;
         }
-        const newPrefix = requestedPrefix.trim();
-        if (!newPrefix || newPrefix.length > 4 || /\s/.test(newPrefix) || /^<@!?\d+>$/.test(newPrefix)) {
+        const parsed = (0, prefix_1.parsePrefix)(requestedPrefix);
+        if (!parsed) {
             await (0, config_1.send)(caller, 'warn', (0, config_1.text)(locale, 'cmd.004.001.invalid'), true);
             return;
         }
-        const reset = newPrefix.toLowerCase() === DEFAULT_PREFIX;
-        const valueToStore = reset ? '' : newPrefix;
+        const { reset, stored: valueToStore, shown: newPrefix } = parsed;
         if ((reset && !storedPrefix) || newPrefix === storedPrefix) {
             await (0, config_1.send)(caller, 'warn', (0, config_1.text)(locale, 'cmd.004.001.unchanged', currentPrefix), true);
             return;
         }
         await Guild_1.default.setPrefix(caller.guildId, valueToStore);
         await (0, config_1.send)(caller, 'ok', reset
-            ? (0, config_1.text)(locale, 'cmd.004.001.reset', DEFAULT_PREFIX)
+            ? (0, config_1.text)(locale, 'cmd.004.001.reset', prefix_1.DEFAULT_PREFIX)
             : (0, config_1.text)(locale, 'cmd.004.001.success', newPrefix), true);
     }
     catch (error) {

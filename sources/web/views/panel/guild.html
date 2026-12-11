@@ -1,0 +1,36 @@
+<%- include('partials/top.html', { title: guild.name }) %>
+<%- include('partials/guild-head.html') %>
+        <form class="pnl-card" data-guard method="post" action="/panel/<%= guild.id %>">
+            <input type="hidden" name="csrf" value="<%= csrf %>">
+            <%# Lo que había al abrir la página: si cambia antes de guardar, no se pisa. %>
+            <input type="hidden" name="expectedPrefix" value="<%= stored.prefix %>">
+            <input type="hidden" name="expectedLanguage" value="<%= stored.language %>">
+
+            <div class="pnl-field">
+                <label for="prefijo">Prefijo</label>
+                <input id="prefijo" name="prefix" type="text" value="<%= prefixShown %>" required
+                    maxlength="<%= prefixMax %>" autocomplete="off" spellcheck="false" translate="no"
+                    aria-describedby="prefijo-ayuda">
+                <p class="pnl-hint" id="prefijo-ayuda">Hasta <%= prefixMax %> caracteres, sin espacios. Escribe
+                    <code translate="no"><%= defaultPrefix %></code> para volver al de siempre. La barra
+                    <code translate="no">/</code> funciona siempre, con cualquier prefijo.</p>
+            </div>
+
+            <fieldset class="pnl-field">
+                <legend>Idioma de Maple en este servidor</legend>
+                <%_ for (const option of languages) { _%>
+                <label class="pnl-choice">
+                    <input type="radio" name="language" value="<%= option.value %>"<%- option.value === stored.language ? ' checked' : '' %>>
+                    <span><strong><%= option.label %></strong><% if (option.hint) { %> <span class="pnl-hint-inline">— <%= option.hint %></span><%_ } _%></span>
+                </label>
+                <%_ } _%>
+            </fieldset>
+
+            <div class="pnl-actions">
+                <button class="button" type="submit" data-busy="Guardando…">Guardar cambios</button>
+                <p class="pnl-hint">Maple aplica los cambios en menos de un minuto.</p>
+            </div>
+        </form>
+            </div>
+        </div>
+<%- include('partials/bottom.html') %>

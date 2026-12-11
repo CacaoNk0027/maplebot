@@ -15,6 +15,7 @@ exports.reply = reply;
 exports.rand = rand;
 exports.rp_embed = rp_embed;
 exports.text = text;
+exports.isExpiredInteraction = isExpiredInteraction;
 exports._locale = _locale;
 exports.verificacion = verificacion;
 const discord_js_1 = require("discord.js");
@@ -185,6 +186,10 @@ function text(lang, id, ...args) {
         }
         return String(value);
     });
+}
+/** Se pasaron los 3 s de Discord: ya no se puede contestar nada a esa interacción. */
+function isExpiredInteraction(error) {
+    return error?.code === 10062;
 }
 async function _locale(guild) {
     if (!guild)

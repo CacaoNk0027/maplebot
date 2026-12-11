@@ -67,7 +67,7 @@ async function response(caller) {
         iconURL: caller.client.user?.displayAvatarURL({ forceStatic: false })
     })
         .setColor(config_1.theme_color)
-        .setThumbnail('https://maplebot.fyi/images/maple.gif'); // a remplazar con https://maplebot.fyi/images/kofi_symbol.png
+        .setThumbnail('https://maplebot.fyi/images/kofi_symbol.png');
     const row = new discord.ActionRowBuilder()
         .addComponents(new discord.ButtonBuilder()
         .setLabel((0, config_1.text)(locale, 'cmd.001.009.button'))

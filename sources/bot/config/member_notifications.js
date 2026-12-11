@@ -10,15 +10,14 @@ exports.renderNotificationTemplate = renderNotificationTemplate;
 exports.buildNotificationPayload = buildNotificationPayload;
 exports.sendConfiguredNotification = sendConfiguredNotification;
 exports.notificationChannelMissingPermissions = notificationChannelMissingPermissions;
-exports.isSafeNotificationImageUrl = isSafeNotificationImageUrl;
 exports.showNotificationModal = showNotificationModal;
 exports.handleNotificationModal = handleNotificationModal;
 const discord_js_1 = require("discord.js");
-const hex_color_regex_1 = __importDefault(require("hex-color-regex"));
 const neekuro_1 = __importDefault(require("neekuro"));
 const Welcome_1 = __importDefault(require("../../shared/bot/models/Welcome"));
 const Farewell_1 = __importDefault(require("../../shared/bot/models/Farewell"));
 const config_1 = require("./config");
+const notifications_1 = require("../../shared/bot/notifications");
 const menuIds = {
     welcome: 'menu.004',
     farewell: 'menu.005'
@@ -42,6 +41,8 @@ const actionByValue = {
     '006': 'background',
     '007': 'colors'
 };
+/** Opción del menú que activa o desactiva el envío, sin abrir ningún modal. */
+const TOGGLE_VALUE = '008';
 const notificationCache = new Map();
 const NOTIFICATION_CACHE_TTL = 60_000;
 async function getNotificationConfig(kind, guildId) {
@@ -53,6 +54,7 @@ async function getNotificationConfig(kind, guildId) {
         ? await Welcome_1.default.getByGuildId(guildId)
         : await Farewell_1.default.getByGuildId(guildId);
     const value = document ? {
+        enabled: document.enabled !== false,
         channel: document.channel,
         messageType: document.messageType,
         title: document.title,
@@ -73,22 +75,57 @@ async function showNotificationConfiguration(caller, kind) {
         await (0, config_1.send)(caller, 'warn', (0, config_1.text)(locale, 'system.004.guild_only'), true);
         return;
     }
+    const ownerId = caller instanceof discord_js_1.Message ? caller.author.id : caller.user.id;
+    const config = await getNotificationConfig(kind, caller.guild.id);
+    await respond(caller, configurationPayload(kind, ownerId, config?.enabled ?? true, locale));
+}
+function configurationPayload(kind, ownerId, enabled, locale) {
+    const state = enabled ? 'enabled' : 'disabled';
     const menu = new discord_js_1.StringSelectMenuBuilder()
-        .setCustomId(`${menuIds[kind]}:${caller instanceof discord_js_1.Message ? caller.author.id : caller.user.id}`)
+        .setCustomId(`${menuIds[kind]}:${ownerId}`)
         .setPlaceholder((0, config_1.text)(locale, 'system.004.menu.placeholder'))
-        .addOptions(Object.entries(actionByValue).map(([value, action]) => ({
+        .addOptions(...Object.entries(actionByValue).map(([value, action]) => ({
         label: (0, config_1.text)(locale, `system.004.menu.${action}.label`),
         value,
         description: (0, config_1.text)(locale, `system.004.menu.${action}.description`)
-    })));
-    await caller.reply({
+    })), {
+        label: (0, config_1.text)(locale, `system.004.menu.toggle.${enabled ? 'disable' : 'enable'}.label`),
+        value: TOGGLE_VALUE,
+        description: (0, config_1.text)(locale, `system.004.menu.toggle.${enabled ? 'disable' : 'enable'}.description`)
+    });
+    return {
         embeds: [{
                 title: (0, config_1.text)(locale, `system.004.${kind}.menu.title`),
-                description: (0, config_1.text)(locale, `system.004.${kind}.menu.description`),
-                color: discord_js_1.Colors.Blurple
+                description: `${(0, config_1.text)(locale, `system.004.${kind}.menu.description`)}\n\n${(0, config_1.text)(locale, `system.004.state.${state}`)}`,
+                color: enabled ? discord_js_1.Colors.Blurple : discord_js_1.Colors.Grey
             }],
         components: [new discord_js_1.ActionRowBuilder().addComponents(menu)]
-    });
+    };
+}
+/** Activa o desactiva el envío y redibuja el menú con el estado nuevo. */
+async function toggleNotification(interaction, kind, locale) {
+    if (!interaction.guildId)
+        return;
+    const model = kind === 'welcome' ? Welcome_1.default : Farewell_1.default;
+    // Sin caché: el panel web pudo cambiarlo hace menos de un minuto.
+    const current = await model.getByGuildId(interaction.guildId);
+    const enabled = current?.enabled === false;
+    await model.setEnabled(interaction.guildId, enabled);
+    notificationCache.delete(`${kind}:${interaction.guildId}`);
+    await interaction.update(configurationPayload(kind, interaction.user.id, enabled, locale));
+    if (!enabled)
+        await (0, config_1.send)(interaction, 'ok', (0, config_1.text)(locale, `system.004.${kind}.disabled`), true);
+    else if (current?.channel)
+        await (0, config_1.send)(interaction, 'ok', (0, config_1.text)(locale, `system.004.${kind}.enabled`), true);
+    else
+        await (0, config_1.send)(interaction, 'warn', (0, config_1.text)(locale, `system.004.${kind}.enabled_no_channel`), true);
+}
+/** El slash llega ya confirmado (`deferReply`); el comando por prefijo responde al mensaje. */
+async function respond(caller, payload) {
+    if (!(caller instanceof discord_js_1.Message) && caller.deferred)
+        await caller.editReply(payload);
+    else
+        await caller.reply(payload);
 }
 async function showNotificationPreview(caller, kind) {
     const locale = await (0, config_1._locale)(caller.guild);
@@ -103,13 +140,23 @@ async function showNotificationPreview(caller, kind) {
     }
     const userId = caller instanceof discord_js_1.Message ? caller.author.id : caller.user.id;
     const member = await caller.guild.members.fetch(userId);
-    await caller.reply(await buildNotificationPayload(kind, config, member, locale));
+    await respond(caller, await buildNotificationPayload(kind, config, member, locale));
+    // La prueba funciona igual, para poder revisarla antes de activarla.
+    // Con el slash, send() haría editReply y taparía la prueba: va como mensaje aparte.
+    if (!config.enabled) {
+        const notice = (0, config_1.text)(locale, `system.004.${kind}.preview_disabled`);
+        if (caller instanceof discord_js_1.Message)
+            await caller.reply({ content: notice, allowedMentions: { parse: [] } });
+        else
+            await caller.followUp({ content: notice, flags: ['Ephemeral'] });
+    }
 }
 function renderNotificationTemplate(template, member, mentionUser = false) {
-    return template
-        .replace(/{user}/g, mentionUser ? `<@${member.id}>` : member.user.username)
-        .replace(/{server}/g, member.guild.name)
-        .replace(/{memberCount}/g, String(member.guild.memberCount));
+    return (0, notifications_1.fillTemplate)(template, {
+        user: mentionUser ? `<@${member.id}>` : member.user.username,
+        server: member.guild.name,
+        memberCount: String(member.guild.memberCount)
+    });
 }
 async function buildNotificationPayload(kind, config, member, locale) {
     const messageType = config.messageType ?? 'message';
@@ -134,24 +181,35 @@ async function buildNotificationPayload(kind, config, member, locale) {
             .setThumbnail(member.user.avatarURL({ forceStatic: false }))
             .setDescription(renderNotificationTemplate(descriptionTemplate, member));
         if (background.type === 'color')
-            embed.setColor(background.value);
+            embed.setColor(((0, notifications_1.normalizeHexColor)(background.value) ?? notifications_1.NOTIFICATION_DEFAULTS.background));
         else
             embed.setImage(background.value);
         return { content, embeds: [embed], allowedMentions };
     }
-    const image = new neekuro_1.default.Welcome()
-        .setLayout('center')
-        .setAvatar(member.user.displayAvatarURL({ extension: 'png', size: 512 }), {
-        border: config.colors?.border ?? '#7289DA'
-    })
-        .setTitle(renderNotificationTemplate(titleTemplate, member), {
-        text_color: config.colors?.title ?? '#FFFFFF'
-    })
-        .setDescription(renderNotificationTemplate(descriptionTemplate, member), {
-        text_color: config.colors?.description ?? '#99AAB5'
+    const draw = async (type, value) => {
+        const image = new neekuro_1.default.Welcome()
+            .setLayout('center')
+            .setAvatar(member.user.displayAvatarURL({ extension: 'png', size: 512 }), {
+            border: config.colors?.border ?? '#7289DA'
+        })
+            .setTitle(renderNotificationTemplate(titleTemplate, member), {
+            text_color: config.colors?.title ?? '#FFFFFF'
+        })
+            .setDescription(renderNotificationTemplate(descriptionTemplate, member), {
+            text_color: config.colors?.description ?? '#99AAB5'
+        });
+        image.setBackground(type, value);
+        return image.build();
+    };
+    // Los enlaces de adjuntos de Discord caducan: sin esta reserva, un fondo que ya no
+    // carga dejaría al servidor sin ninguna bienvenida. La URL no se registra.
+    const buffer = await draw(background.type, background.value).catch((error) => {
+        if (background.type !== 'image')
+            throw error;
+        console.warn(`[Notification:${kind}:WARN] No se pudo usar la imagen de fondo (servidor ${member.guild.id}); se envía con el color por defecto.`);
+        return draw('color', notifications_1.NOTIFICATION_DEFAULTS.background);
     });
-    image.setBackground(background.type, background.value);
-    const attachment = new discord_js_1.AttachmentBuilder(await image.build(), {
+    const attachment = new discord_js_1.AttachmentBuilder(buffer, {
         name: `${kind}.png`,
         description: (0, config_1.text)(locale, `system.004.${kind}.image.description`)
     });
@@ -159,7 +217,7 @@ async function buildNotificationPayload(kind, config, member, locale) {
 }
 async function sendConfiguredNotification(kind, member) {
     const config = await getNotificationConfig(kind, member.guild.id);
-    if (!config?.channel)
+    if (!config?.channel || !config.enabled)
         return;
     const locale = await (0, config_1._locale)(member.guild);
     const channel = member.guild.channels.cache.get(config.channel)
@@ -179,34 +237,18 @@ function notificationChannelMissingPermissions(guild, channel, messageType = 'me
     const me = guild.members.me;
     if (!me)
         return ['ViewChannel', 'SendMessages'];
-    const required = [discord_js_1.PermissionFlagsBits.ViewChannel, discord_js_1.PermissionFlagsBits.SendMessages];
-    if (messageType === 'embed')
-        required.push(discord_js_1.PermissionFlagsBits.EmbedLinks);
-    if (messageType === 'image')
-        required.push(discord_js_1.PermissionFlagsBits.AttachFiles);
     const permissions = channel.permissionsFor(me);
-    return required
-        .filter(permission => !permissions?.has(permission))
-        .map(permission => permissionName(permission));
-}
-function isSafeNotificationImageUrl(value) {
-    try {
-        const url = new URL(value);
-        if (url.protocol !== 'https:' || url.username || url.password || url.port)
-            return false;
-        const host = url.hostname.toLowerCase();
-        return host === 'cdn.discordapp.com'
-            || host === 'media.discordapp.net'
-            || /^images-ext-\d+\.discordapp\.net$/.test(host);
-    }
-    catch {
-        return false;
-    }
+    return notifications_1.REQUIRED_PERMISSIONS[messageType]
+        .filter(permission => !permissions?.has(permission));
 }
 async function showNotificationModal(interaction, kind) {
     const locale = await (0, config_1._locale)(interaction.guild);
     if (!interaction.memberPermissions?.has(discord_js_1.PermissionFlagsBits.ManageGuild)) {
         await (0, config_1.send)(interaction, 'warn', (0, config_1.text)(locale, 'system.004.permission.manage_guild'), true);
+        return;
+    }
+    if (interaction.values[0] === TOGGLE_VALUE) {
+        await toggleNotification(interaction, kind, locale);
         return;
     }
     const action = actionByValue[interaction.values[0]];
@@ -274,8 +316,8 @@ async function handleNotificationModal(interaction, kind, action) {
             const selected = interaction.fields.getStringSelectValues(`${baseId}.006`)[0];
             const value = interaction.fields.getTextInputValue(`${baseId}.006.value`).trim();
             if (selected === 'default') {
-                const color = value || '#1a1d1f';
-                if (!isHexColor(color)) {
+                const color = value || notifications_1.NOTIFICATION_DEFAULTS.background;
+                if (!(0, notifications_1.isHexColor)(color)) {
                     await (0, config_1.send)(interaction, 'warn', (0, config_1.text)(locale, 'system.004.color.invalid'), true);
                     return;
                 }
@@ -284,7 +326,7 @@ async function handleNotificationModal(interaction, kind, action) {
                 return;
             }
             if (selected === 'custom') {
-                if (!isSafeNotificationImageUrl(value)) {
+                if (!(0, notifications_1.isSafeNotificationImageUrl)(value)) {
                     await (0, config_1.send)(interaction, 'warn', (0, config_1.text)(locale, 'system.004.image.invalid'), true);
                     return;
                 }
@@ -305,7 +347,7 @@ async function handleNotificationModal(interaction, kind, action) {
                 await (0, config_1.send)(interaction, 'warn', (0, config_1.text)(locale, 'system.004.colors.required'), true);
                 return;
             }
-            if (Object.values(colors).some(color => !isHexColor(color))) {
+            if (Object.values(colors).some(color => !(0, notifications_1.isHexColor)(color))) {
                 await (0, config_1.send)(interaction, 'warn', (0, config_1.text)(locale, 'system.004.color.invalid'), true);
                 return;
             }
@@ -399,16 +441,15 @@ function option(locale, type, value) {
         .setValue(value);
 }
 function safeBackground(background) {
-    if (background?.type === 'image' && isSafeNotificationImageUrl(background.value)) {
+    if (background?.type === 'image' && (0, notifications_1.isSafeNotificationImageUrl)(background.value)) {
         return { type: 'image', value: background.value };
     }
-    const color = background?.type === 'color' && isHexColor(background.value)
+    // La imagen admite transparencia y formatos cortos, así que el valor guardado se
+    // respeta; el embed lo convierte a #RRGGBB al usarlo.
+    const color = background?.type === 'color' && (0, notifications_1.normalizeHexColor)(background.value)
         ? background.value
-        : '#1a1d1f';
+        : notifications_1.NOTIFICATION_DEFAULTS.background;
     return { type: 'color', value: color };
-}
-function isHexColor(value) {
-    return (0, hex_color_regex_1.default)({ strict: true }).test(value);
 }
 async function setNotificationValue(kind, guildId, action, value) {
     const model = kind === 'welcome' ? Welcome_1.default : Farewell_1.default;
@@ -441,15 +482,4 @@ async function setNotificationColors(kind, guildId, colors) {
         : await Farewell_1.default.setColors(guildId, colors);
     notificationCache.delete(`${kind}:${guildId}`);
     return result;
-}
-function permissionName(permission) {
-    if (permission === discord_js_1.PermissionFlagsBits.ViewChannel)
-        return 'ViewChannel';
-    if (permission === discord_js_1.PermissionFlagsBits.SendMessages)
-        return 'SendMessages';
-    if (permission === discord_js_1.PermissionFlagsBits.EmbedLinks)
-        return 'EmbedLinks';
-    if (permission === discord_js_1.PermissionFlagsBits.AttachFiles)
-        return 'AttachFiles';
-    return String(permission);
 }

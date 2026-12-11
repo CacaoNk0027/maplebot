@@ -1,0 +1,158 @@
+<%- include('partials/top.html', { title: `${label} — ${guild.name}` }) %>
+<%- include('partials/guild-head.html') %>
+<%_ const checked = (value) => value ? ' checked' : '' _%>
+<%_ const invalid = (name, hint) => (problem && problem.field === name ? ' aria-invalid="true"' : '') + (hint || problem?.field === name ? ` aria-describedby="${[problem?.field === name ? 'problema' : '', hint].filter(Boolean).join(' ')}"` : '') _%>
+<%_ const why = (...names) => { if (problem && names.includes(problem.field)) { _%>
+                        <p class="pnl-problem" id="problema"><%= problem.text %></p>
+<%_ } } _%>
+<%_ const color = (id, name, text, value) => { _%>
+                    <label class="pnl-color" for="<%= id %>"><input id="<%= id %>" name="<%= name %>" type="color" value="<%= value %>"<%- invalid(name) %>><span><%= text %></span></label>
+<%_ } _%>
+                <nav class="pnl-tabs" aria-label="Qué configurar">
+                    <%_ for (const item of kinds) { _%>
+                    <a href="/panel/<%= guild.id %>/<%= item.slug %>"<%- item.slug === slug ? ' aria-current="page"' : '' %>><%= item.label %></a>
+                    <%_ } _%>
+                </nav>
+
+                <form class="pnl-card" data-guard<%- problem ? ' data-dirty' : '' %> data-notification method="post" action="/panel/<%= guild.id %>/<%= slug %>">
+                    <h2 class="pnl-title"><%= label %></h2>
+                    <input type="hidden" name="csrf" value="<%= csrf %>">
+                    <%# Huella de lo que había al abrir la página: si cambia antes de guardar, no se pisa. %>
+                    <input type="hidden" name="expected" value="<%= expected %>">
+
+                    <div class="pnl-field">
+                        <label class="pnl-choice">
+                            <input type="checkbox" name="enabled"<%- checked(form.enabled) %> aria-describedby="activa-ayuda">
+                            <span><strong>Enviar la <%= label.toLowerCase() %></strong></span>
+                        </label>
+                        <p class="pnl-hint" id="activa-ayuda">Si la desactivas, Maple deja de enviarla y lo demás se queda
+                            guardado para cuando la vuelvas a activar.</p>
+                    </div>
+
+                    <div class="pnl-field">
+                        <label for="canal">Canal</label>
+                        <select id="canal" name="channel"<%- invalid('channel', 'canal-ayuda') %><%- currentId ? ' required' : '' %>>
+                            <%_ if (!currentId) { _%>
+                            <option value="">Sin canal: no se envía nada</option>
+                            <%_ } _%>
+                            <%_ if (currentHidden) { _%>
+                            <option value="<%= currentId %>"<%- form.channel === currentId ? ' selected' : '' %>><%= currentExists ? 'El canal actual (privado)' : 'El canal actual (ya no existe o Maple no lo ve)' %></option>
+                            <%_ } _%>
+                            <%_ let group = null _%>
+                            <%_ for (const channel of channels) { _%>
+                            <%_ if (channel.category !== group) { _%>
+                            <%- group !== null ? '</optgroup>' : '' %><%_ group = channel.category _%>
+                            <%_ if (group !== null) { _%><optgroup label="<%= group %>"><%_ } _%>
+                            <%_ } _%>
+                            <option value="<%= channel.id %>"<%- form.channel === channel.id ? ' selected' : '' %>># <%= channel.name %><%= channel.warn ? ' (Maple no puede escribir)' : '' %></option>
+                            <%_ } _%>
+                            <%- group !== null ? '</optgroup>' : '' %>
+                        </select>
+<%_ why('channel') _%>
+                        <p class="pnl-hint" id="canal-ayuda">
+                            <%_ if (!synced) { _%>Maple aún no ha enviado los canales de este servidor. Recarga la página en un minuto.
+                            <%_ } else if (onlyPublic) { _%>Ves los canales públicos. Los privados solo los ve quien tiene el permiso Administrador.
+                            <%_ } else { _%>Canales de texto que Maple puede ver.<%_ } _%>
+                        </p>
+                    </div>
+
+                    <fieldset class="pnl-field">
+                        <legend>Formato</legend>
+<%_ why('messageType') _%>
+                        <%_ for (const [value, name, hint] of [['message', 'Texto', 'un mensaje normal'], ['embed', 'Embed', 'el mensaje y un recuadro'], ['image', 'Imagen', 'el mensaje y una imagen con el avatar']]) { _%>
+                        <label class="pnl-choice">
+                            <input type="radio" name="messageType" value="<%= value %>"<%- checked(form.messageType === value) %>>
+                            <span><strong><%= name %></strong> <span class="pnl-hint-inline">— <%= hint %></span></span>
+                        </label>
+                        <%_ } _%>
+                    </fieldset>
+
+                    <div class="pnl-field pnl-wide">
+                        <label for="mensaje">Mensaje</label>
+                        <textarea id="mensaje" name="message" rows="3" maxlength="<%= limits.message %>" autocomplete="off"
+                            placeholder="<%= defaults.message %>"<%- invalid('message', 'mensaje-ayuda') %>>
+<%= form.message %></textarea>
+<%_ why('message') _%>
+                        <p class="pnl-hint" id="mensaje-ayuda">Puedes usar <code translate="no">{user}</code>,
+                            <code translate="no">{server}</code> y <code translate="no">{memberCount}</code>. Si dejas un texto
+                            vacío, Maple usa el que aparece en gris.</p>
+                    </div>
+
+                    <div class="pnl-group" data-for="embed image">
+                        <div class="pnl-field pnl-wide">
+                            <label for="titulo">Título</label>
+                            <input id="titulo" name="title" type="text" value="<%= form.title %>" maxlength="<%= limits.title %>"
+                                placeholder="<%= defaults.title %>" autocomplete="off"<%- invalid('title') %>>
+<%_ why('title') _%>
+                        </div>
+                        <div class="pnl-field pnl-wide">
+                            <label for="descripcion">Descripción</label>
+                            <input id="descripcion" name="description" type="text" value="<%= form.description %>"
+                                maxlength="<%= limits.description %>" placeholder="<%= defaults.description %>" autocomplete="off"<%- invalid('description') %>>
+<%_ why('description') _%>
+                        </div>
+                        <fieldset class="pnl-field pnl-wide">
+                            <legend>Fondo</legend>
+                            <label class="pnl-choice">
+                                <input type="radio" name="backgroundType" value="color"<%- checked(form.backgroundType !== 'image') %>>
+                                <span><strong>Color</strong></span>
+                            </label>
+                            <label class="pnl-choice">
+                                <input type="radio" name="backgroundType" value="image"<%- checked(form.backgroundType === 'image') %>>
+                                <span><strong>Imagen</strong></span>
+                            </label>
+                            <div class="pnl-subfield" data-background="color">
+<%_ color('color-fondo', 'backgroundColor', 'Color de fondo', form.backgroundColor) _%>
+<%_ why('backgroundColor', 'backgroundType') _%>
+                            </div>
+                            <div class="pnl-subfield" data-background="image">
+                                <label for="imagen">Enlace de la imagen</label>
+                                <input id="imagen" name="backgroundImage" type="text" inputmode="url" value="<%= form.backgroundImage %>"
+                                    maxlength="<%= limits.imageUrl %>" placeholder="https://cdn.discordapp.com/…" autocomplete="off"
+                                    spellcheck="false"<%- invalid('backgroundImage', 'imagen-ayuda') %>>
+<%_ why('backgroundImage') _%>
+                                <p class="pnl-hint" id="imagen-ayuda">Tiene que estar alojada en Discord. Los enlaces de archivos
+                                    adjuntos caducan, y entonces la imagen deja de verse.</p>
+                            </div>
+                        </fieldset>
+                    </div>
+
+                    <fieldset class="pnl-field" data-for="image">
+                        <legend>Colores de la imagen</legend>
+<%_ why('titleColor', 'descriptionColor', 'borderColor') _%>
+                        <div class="pnl-colors">
+<%_ color('color-titulo', 'titleColor', 'Título', form.titleColor) _%>
+<%_ color('color-descripcion', 'descriptionColor', 'Descripción', form.descriptionColor) _%>
+<%_ color('color-borde', 'borderColor', 'Borde del avatar', form.borderColor) _%>
+                        </div>
+                    </fieldset>
+
+                    <%# Aproximada y solo con JavaScript: panel.js la muestra y la rellena. %>
+                    <section class="pnl-preview" data-preview data-server="<%= guild.name %>" data-kind="<%= slug %>" data-mention="<%= sample.mention %>" data-user="<%= sample.username %>" aria-labelledby="vista-previa" hidden>
+                        <h3 id="vista-previa">Vista previa aproximada</h3>
+                        <div class="pnl-message">
+                            <div class="pnl-md" data-preview-text></div>
+                            <div class="pnl-embed" data-preview-embed>
+                                <%_ if (sample.thumbnail) { _%>
+                                <img class="pnl-embed-thumb" src="<%= sample.thumbnail %>" alt="" width="72" height="72">
+                                <%_ } _%>
+                                <strong data-preview-title></strong>
+                                <div class="pnl-md" data-preview-description></div>
+                                <span class="pnl-embed-image" data-preview-image></span>
+                            </div>
+                            <%# Mismo tamaño y mismas cuentas que la imagen de neekuro (Welcome, diseño
+                                centrado); el CSS la encoge al ancho disponible. %>
+                            <canvas class="pnl-banner" data-preview-banner data-avatar="<%= sample.avatar %>" data-fallback="<%= fallbackBackground %>" width="1140" height="520" role="img"></canvas>
+                        </div>
+                        <p class="pnl-hint">Para verla de verdad, usa <code translate="no">/<%= slug === 'bienvenida' ? 'welcome' : 'farewell' %> test</code> en tu
+                            servidor cuando pase un minuto desde que guardes.</p>
+                    </section>
+
+                    <div class="pnl-actions">
+                        <button class="button" type="submit" data-busy="Guardando…">Guardar <%= label.toLowerCase() %></button>
+                        <p class="pnl-hint">Maple aplica los cambios en menos de un minuto.</p>
+                    </div>
+                </form>
+            </div>
+        </div>
+<%- include('partials/bottom.html') %>

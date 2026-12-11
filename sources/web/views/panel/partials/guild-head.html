@@ -1,0 +1,18 @@
+        <section class="pnl-head pnl-guild-head">
+            <%_ if (guild.icon) { _%>
+            <img class="pnl-guild-icon" src="<%= guild.icon %>" alt="" width="64" height="64">
+            <%_ } _%>
+            <div>
+                <p class="eyebrow"><span></span> <a href="/panel">Tus servidores</a></p>
+                <h1><%= guild.name %></h1>
+            </div>
+        </section>
+
+        <div class="pnl-shell">
+            <nav class="pnl-index" aria-label="Configuración">
+                <strong>Configuración</strong>
+                <a href="/panel/<%= guild.id %>"<%- section === 'general' ? ' aria-current="page"' : '' %>>General</a>
+                <a href="/panel/<%= guild.id %>/bienvenida"<%- section === 'notifications' ? ' aria-current="true"' : '' %>>Bienvenida y despedida</a>
+            </nav>
+
+            <div class="pnl-content">

@@ -1,0 +1,54 @@
+<%_ const support = 'https://discord.gg/E3kzS5cYzN' _%>
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%- include('../../partials/theme-head.html') %>
+    <meta name="description" content="Configura Maple en tus servidores de Discord desde la web.">
+    <meta name="robots" content="noindex">
+    <title><%= title %> — Panel de Maple</title>
+    <link rel="icon" href="/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+    <link rel="stylesheet" href="/css/index.css?v=<%= assetVersion %>">
+    <link rel="stylesheet" href="/css/panel.css?v=<%= assetVersion %>">
+</head>
+
+<body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <header class="site-header scrolled">
+        <div class="nav-shell">
+            <a class="brand" href="/" aria-label="Maple, inicio"><img src="/images/mapleavatar-96.webp" alt=""
+                    width="44" height="44"><span>Maple</span></a>
+            <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false"
+                aria-controls="main-navigation" data-menu-toggle>
+                <span></span><span></span><span></span>
+            </button>
+            <nav class="main-nav" id="main-navigation" aria-label="Navegación principal" data-navigation>
+                <a href="/panel">Mis servidores</a>
+                <a href="/comandos">Comandos</a>
+                <a href="<%= support %>" target="_blank" rel="noreferrer">Soporte</a>
+            </nav>
+            <%- include('../../partials/theme-toggle.html') %>
+            <%_ if (typeof user !== 'undefined' && user) { _%>
+            <form class="pnl-account" method="post" action="/panel/logout">
+                <%_ if (user.avatar) { _%>
+                <img src="<%= user.avatar %>" alt="" width="32" height="32">
+                <%_ } _%>
+                <span class="pnl-account-name"><%= user.name %></span>
+                <input type="hidden" name="csrf" value="<%= csrf %>">
+                <button class="pnl-link-button" type="submit">Salir</button>
+            </form>
+            <%_ } _%>
+        </div>
+    </header>
+
+    <main id="contenido" class="page-shell pnl-main">
+        <%_ if (typeof flash !== 'undefined' && flash) { _%>
+        <p class="pnl-flash pnl-flash-<%= flash.type %>" role="<%= flash.type === 'error' ? 'alert' : 'status' %>"><%= flash.text %></p>
+        <%_ } _%>

@@ -41,7 +41,7 @@
                     href="#seguridad">Seguridad</a><a href="#derechos">Tus opciones</a><a href="#cambios">Cambios</a><a
                     href="#contacto">Contacto</a></aside>
             <article class="legal-content">
-                <span class="legal-meta">Última actualización: 7 de octubre de 2026</span>
+                <span class="legal-meta">Última actualización: 30 de noviembre de 2026</span>
                 <p class="legal-notice">Esta política se aplica al bot Maple en Discord, a esta web y a sus funciones
                     asociadas. Discord procesa información por separado conforme a su propia política.</p>
                 <section id="alcance">
@@ -80,6 +80,27 @@
                         <li>Información básica de solicitudes que pueda ser registrada por el alojamiento para seguridad
                             y diagnóstico, como dirección IP, agente de usuario y fecha.</li>
                     </ul>
+                    <h3>Panel de Maple</h3>
+                    <p>Si entras al panel con tu cuenta de Discord, Discord nos entrega solo lo que autorizas en su
+                        pantalla de acceso (<em>identify</em> y <em>guilds</em>):</p>
+                    <ul>
+                        <li>Tu identificador, nombre de usuario, nombre visible y avatar.</li>
+                        <li>La lista de servidores en los que estás y los permisos que tienes en cada uno, para mostrarte
+                            solo los que puedes configurar. No la guardamos: se consulta al abrir el panel y se mantiene
+                            en memoria un minuto como máximo.</li>
+                        <li>Un token de acceso de Discord y otro para renovarlo, que se guardan solo en tu sesión, en
+                            nuestro servidor y no en la cookie, para consultar tus servidores y volver a comprobar tus
+                            permisos cada vez que guardas un cambio. Al pulsar «Salir» borramos nuestra copia y pedimos
+                            a Discord que los revoque. Si no pulsas «Salir», nuestra copia caduca con la sesión, a las
+                            dos horas sin usarla, pero eso no los revoca en Discord: allí siguen vigentes hasta que
+                            venzan o retires el acceso.</li>
+                    </ul>
+                    <p>No pedimos tu correo ni acceso a tus mensajes. Puedes retirar el acceso cuando quieras desde los
+                        ajustes de Discord, en <em>Aplicaciones autorizadas</em>.</p>
+                    <p>Para saber en qué servidores está Maple, el bot guarda de cada uno su identificador, su nombre y
+                        su icono. Para que puedas elegir canal en el panel, guarda también los canales de texto que Maple
+                        puede ver: identificador, nombre, categoría, si son públicos y qué permisos le faltan a Maple en
+                        ellos. Nunca sus mensajes. Esa información se actualiza cuando cambia y se borra cuando Maple sale del servidor.</p>
                     <p>Maple no solicita contraseñas de Discord, tokens de cuenta ni información de pago mediante
                         comandos.</p>
                 </section>
@@ -128,6 +149,7 @@
                         <li>Servicios enlazados voluntariamente desde la web, que aplican sus propias políticas cuando
                             los visitas.</li>
                     </ul>
+                    <p>El panel solo se comunica con Discord para iniciar tu sesión y comprobar tus permisos.</p>
                     <p>No vendemos información personal. Podemos comunicar información cuando sea necesario para prestar
                         el servicio, proteger derechos y seguridad o responder a una obligación legal válida.</p>
                 </section>
@@ -136,7 +158,9 @@
                     <p>Conservamos configuraciones mientras Maple siga presente o la función continúe activa, y datos de
                         cuenta mientras exista la cuenta o sean necesarios para seguridad. El historial de moderación,
                         incluido el fragmento detectado por AutoMod, se elimina automáticamente a los 30 días. Los
-                        demás periodos pueden variar según el tipo de dato y las copias de seguridad.</p>
+                        demás periodos pueden variar según el tipo de dato y las copias de seguridad. La sesión del
+                        panel, con nuestra copia de los tokens de Discord, caduca a las dos horas sin usarla, y el
+                        nombre, icono y canales guardados de un servidor se borran cuando Maple sale de él.</p>
                     <p>Retirar Maple de un servidor no garantiza la eliminación inmediata de toda configuración. Un
                         administrador o la persona afectada puede solicitar eliminación mediante soporte. Podremos
                         conservar información mínima cuando sea necesaria para prevenir abuso, resolver disputas o

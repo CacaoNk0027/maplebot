@@ -7,8 +7,10 @@ const express_1 = __importDefault(require("express"));
 const api_1 = __importDefault(require("../api/api"));
 const package_json_1 = __importDefault(require("../../../package.json"));
 const comandos_1 = require("./comandos");
+const panel_1 = __importDefault(require("./panel"));
 const router = express_1.default.Router();
 router.use('/api', api_1.default);
+router.use('/panel', panel_1.default);
 router.get('/', async (req, res) => {
     res.render('index.html', { version: package_json_1.default.version, commandTotal: (0, comandos_1.commandTotal)() });
 });

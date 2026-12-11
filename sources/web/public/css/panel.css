@@ -1,0 +1,634 @@
+/* Panel de Maple (/panel). Variante Maple: solo tokens de index.css, así que
+   sigue al modo oscuro sin reglas propias; ver DESIGN.md. */
+
+.pnl-main {
+    padding-block: 130px 110px;
+}
+
+.pnl-hero, .pnl-head {
+    max-width: 760px;
+}
+
+.pnl-hero h1, .pnl-head h1 {
+    font-size: clamp(36px, 5vw, 56px);
+    overflow-wrap: anywhere;
+}
+
+.pnl-lead {
+    margin: 18px 0 28px;
+    color: var(--muted);
+    font-size: 19px;
+}
+
+.pnl-head .pnl-lead {
+    margin-bottom: 36px;
+}
+
+.pnl-head .eyebrow a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.pnl-facts {
+    display: grid;
+    gap: 10px;
+    max-width: 640px;
+    margin: 36px 0 0;
+    padding: 0;
+    color: var(--muted);
+    list-style: none;
+}
+
+.pnl-facts li {
+    position: relative;
+    padding-left: 26px;
+}
+
+.pnl-facts li::before {
+    content: "✓";
+    content: "✓" / "";
+    position: absolute;
+    left: 0;
+    color: var(--forest-ink);
+    font-weight: 800;
+}
+
+/* Avisos tras guardar o fallar */
+.pnl-flash {
+    max-width: 760px;
+    margin: 0 0 28px;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--forest-ink);
+    border-radius: 4px 14px 14px 4px;
+    background: var(--card);
+    font-weight: 600;
+}
+
+.pnl-flash-error {
+    border-left-color: var(--danger);
+    color: var(--danger);
+}
+
+/* Cuenta en el header */
+.pnl-account {
+    order: 3;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+}
+
+.pnl-account img {
+    border-radius: 50%;
+}
+
+.pnl-account-name {
+    max-width: 160px;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pnl-link-button {
+    min-height: 44px;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--ink);
+    background: var(--glass);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: border-color .2s, color .2s;
+}
+
+.pnl-link-button:hover {
+    border-color: var(--field-line);
+    color: var(--maple-dark);
+}
+
+/* Lista de servidores */
+.pnl-guilds {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pnl-guild {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 14px 16px;
+    align-items: center;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--card);
+}
+
+.pnl-guild .button {
+    grid-column: 1 / -1;
+}
+
+.pnl-guild-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    object-fit: cover;
+}
+
+.pnl-guild-head .pnl-guild-icon {
+    width: 64px;
+    height: 64px;
+}
+
+.pnl-guild-initials {
+    display: grid;
+    place-items: center;
+    color: var(--maple-dark);
+    background: var(--maple-soft);
+    font: 800 18px/1 'Manrope', sans-serif;
+}
+
+.pnl-guild-name {
+    font-family: 'Manrope', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.pnl-guild-absent .pnl-guild-name {
+    color: var(--muted);
+}
+
+.pnl-empty {
+    max-width: 640px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--card);
+    color: var(--muted);
+}
+
+/* Página de un servidor */
+.pnl-guild-head {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    margin-bottom: 36px;
+}
+
+.pnl-guild-head .eyebrow {
+    margin-bottom: 8px;
+}
+
+/* Menú lateral, como el de /comandos */
+.pnl-shell {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+}
+
+.pnl-index {
+    position: sticky;
+    top: 104px;
+    display: grid;
+    gap: 4px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--card);
+}
+
+.pnl-index strong {
+    margin-bottom: 8px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+}
+
+.pnl-index a, .pnl-tabs a {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    touch-action: manipulation;
+    padding: 8px 10px;
+    border-radius: 9px;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 600;
+    transition: color .2s ease, background-color .2s ease;
+}
+
+.pnl-index a:hover, .pnl-tabs a:hover {
+    color: var(--maple-dark);
+    background: var(--paper-deep);
+}
+
+.pnl-index a[aria-current], .pnl-tabs a[aria-current] {
+    color: var(--ink);
+    background: var(--maple-soft);
+    /* El fondo solo no llega a 3:1: la raya marca dónde estás sin depender del color. */
+    box-shadow: inset 3px 0 var(--maple-dark);
+}
+
+.pnl-tabs a[aria-current] {
+    box-shadow: inset 0 -3px var(--maple-dark);
+}
+
+/* Bienvenida o despedida */
+.pnl-tabs {
+    display: inline-flex;
+    gap: 4px;
+    margin-bottom: 18px;
+    padding: 5px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+}
+
+.pnl-tabs a {
+    padding-inline: 16px;
+}
+
+.pnl-title {
+    margin: 0;
+    font-size: 24px;
+}
+
+.pnl-group {
+    display: grid;
+    gap: 30px;
+}
+
+.pnl-field select, .pnl-wide input[type="text"], .pnl-wide textarea {
+    width: 100%;
+    max-width: none;
+    min-height: 48px;
+    padding: 11px 14px;
+    border: 1px solid var(--field-line);
+    border-radius: 12px;
+    color: var(--ink);
+    background: var(--surface);
+    font: 400 16px/1.5 'DM Sans', sans-serif;
+}
+
+.pnl-wide textarea {
+    resize: vertical;
+}
+
+.pnl-wide ::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+.pnl-problem {
+    margin: 8px 0 0;
+    color: var(--danger);
+    font-weight: 600;
+}
+
+.pnl-content [aria-invalid] {
+    border-color: var(--danger);
+}
+
+.pnl-subfield {
+    margin-top: 16px;
+}
+
+.pnl-subfield > label:not(.pnl-color) {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+
+.pnl-colors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+}
+
+.pnl-color {
+    display: inline-flex;
+    gap: 12px;
+    align-items: center;
+    cursor: pointer;
+}
+
+.pnl-color input {
+    width: 48px;
+    height: 44px;
+    padding: 3px;
+    border: 1px solid var(--field-line);
+    border-radius: 12px;
+    background: var(--surface);
+    cursor: pointer;
+}
+
+/* Vista previa: los colores de dentro son los que elige quien configura. */
+.pnl-preview h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+}
+
+.pnl-message {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+    overflow-wrap: anywhere;
+}
+
+/* Markdown de Discord (panel.js). Sin colores de texto nuevos salvo mención y
+   enlace, medidos en los dos temas. */
+.pnl-md {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.pnl-md-p {
+    white-space: pre-wrap;
+}
+
+.pnl-md blockquote {
+    margin: 0;
+    padding-left: 12px;
+    border-left: 4px solid var(--field-line);
+    border-radius: 2px;
+}
+
+.pnl-md-heading {
+    margin: 4px 0 0;
+    line-height: 1.25;
+}
+
+h4.pnl-md-heading { font-size: 1.5em; }
+h5.pnl-md-heading { font-size: 1.25em; }
+h6.pnl-md-heading { font-size: 1em; }
+
+.pnl-md-sub {
+    color: var(--muted);
+    font-size: .8em;
+}
+
+.pnl-md ul, .pnl-md ol {
+    margin: 0;
+    padding-left: 24px;
+}
+
+.pnl-md code, .pnl-md pre {
+    border-radius: 4px;
+    background: var(--paper-deep);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .875em;
+}
+
+.pnl-md code {
+    padding: .1em .3em;
+}
+
+.pnl-md pre {
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    white-space: pre-wrap;
+}
+
+.pnl-md pre code {
+    padding: 0;
+    background: none;
+    font-size: inherit;
+}
+
+.pnl-md-mention {
+    padding: 0 2px;
+    border-radius: 3px;
+    color: var(--maple-dark);
+    background: var(--maple-tint);
+    font-weight: 600;
+}
+
+.pnl-md-link {
+    color: var(--forest-ink);
+    text-decoration: underline;
+}
+
+/* Como en Discord, tapado hasta pasar el ratón o llegar con el teclado. */
+.pnl-md-spoiler {
+    border-radius: 3px;
+    color: transparent;
+    background: var(--field-line);
+    cursor: pointer;
+}
+
+.pnl-md-spoiler:hover, .pnl-md-spoiler:focus {
+    color: inherit;
+    background: var(--line);
+}
+
+.pnl-md-spoiler * {
+    color: inherit;
+    background: none;
+}
+
+.pnl-embed {
+    display: grid;
+    gap: 6px;
+    padding: 14px 16px;
+    border-left: 4px solid var(--field-line);
+    border-radius: 4px;
+    background: var(--paper-deep);
+}
+
+.pnl-embed:has(.pnl-embed-thumb) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 16px;
+}
+
+.pnl-embed-thumb {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    border-radius: 4px;
+    object-fit: cover;
+}
+
+.pnl-embed > :not(.pnl-embed-thumb) {
+    grid-column: 1;
+    align-self: center;
+}
+
+.pnl-embed .pnl-embed-image {
+    grid-column: 1 / -1;
+    align-self: stretch;
+}
+
+.pnl-embed-image {
+    display: block;
+    aspect-ratio: 1140 / 520;
+    border-radius: 4px;
+    background: center / cover no-repeat;
+}
+
+/* Canvas de 1140×520 encogido al ancho: con el ancho en porcentaje no empuja la
+   columna, que era lo que pasaba con el recuadro de HTML y su aspect-ratio. */
+.pnl-banner {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 9px;
+}
+
+.pnl-content [hidden] {
+    display: none;
+}
+
+.pnl-card {
+    display: grid;
+    gap: 30px;
+    max-width: 760px;
+    padding: 32px;
+    border: 1px solid var(--line);
+    border-radius: 23px;
+    background: var(--card);
+}
+
+.pnl-field {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.pnl-field > label:not(.pnl-choice), .pnl-field > legend {
+    display: block;
+    margin-bottom: 10px;
+    padding: 0;
+    font-weight: 700;
+}
+
+.pnl-field:not(.pnl-wide) input[type="text"] {
+    width: 100%;
+    max-width: 220px;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--field-line);
+    border-radius: 12px;
+    color: var(--ink);
+    background: var(--surface);
+    font: 700 18px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.pnl-hint {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.pnl-hint code, .pnl-lead code {
+    padding: .1em .4em;
+    border-radius: 6px;
+    background: var(--paper-deep);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.pnl-choice {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: border-color .2s;
+}
+
+.pnl-choice:hover, .pnl-choice:has(input:checked) {
+    border-color: var(--field-line);
+}
+
+.pnl-choice input {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--maple-dark);
+}
+
+.pnl-hint-inline {
+    color: var(--muted);
+}
+
+.pnl-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+}
+
+.pnl-actions .pnl-hint {
+    margin: 0;
+}
+
+@media (max-width: 860px) {
+    /* En móvil: tema, cuenta y hamburguesa, en ese orden. */
+    .pnl-account {
+        order: 2;
+    }
+
+    .pnl-account-name {
+        display: none;
+    }
+
+    .pnl-shell {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+    }
+
+    .pnl-index {
+        position: static;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    }
+
+    .pnl-index strong {
+        grid-column: 1/-1;
+    }
+}
+
+/* Con la cuenta en la cabecera no cabe el nombre: queda el avatar, que ya
+   lleva su aria-label. */
+@media (max-width: 400px) {
+    .nav-shell:has(.pnl-account) .brand span {
+        display: none;
+    }
+}
+
+@media (max-width: 620px) {
+    .pnl-main {
+        padding-block: 110px 75px;
+    }
+
+    .pnl-lead {
+        font-size: 17px;
+    }
+
+    .pnl-card {
+        padding: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pnl-link-button, .pnl-choice, .pnl-index a, .pnl-tabs a {
+        transition: none;
+    }
+}

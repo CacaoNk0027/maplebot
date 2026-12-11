@@ -30,6 +30,8 @@ const command = {
         .setDescription('Prueba la configuración actual')
         .setDescriptionLocalization('en-US', 'Tests the current configuration')),
     async exec(interaction) {
+        // Discord da 3 s para contestar: se confirma antes de leer la base o generar la imagen.
+        await interaction.deferReply();
         await response(interaction, interaction.options.getSubcommand());
     },
     async message(message, args) {
@@ -46,6 +48,8 @@ async function response(caller, action) {
             await (0, member_notifications_1.showNotificationConfiguration)(caller, 'farewell');
     }
     catch (error) {
+        if ((0, config_1.isExpiredInteraction)(error))
+            throw error;
         console.error('[CommandFarewell:ERR] No se pudo procesar el sistema de despedidas:', error);
         await (0, config_1.send)(caller, 'error', (0, config_1.text)(locale, 'reply.error'), true);
     }

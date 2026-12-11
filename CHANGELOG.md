@@ -6,6 +6,25 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Sin publicar]
 
+## [5.1.0] - 2026-12-11
+
+### Añadido
+
+- Panel de Maple en [maplebot.fyi/panel](https://maplebot.fyi/panel): entra con tu cuenta de Discord y configura desde el navegador el prefijo, el idioma, la bienvenida y la despedida de tus servidores. Solo aparecen los servidores que administras y en los que está Maple, y los cambios se aplican en menos de un minuto. El idioma admite «Automático», que sigue al del servidor en Discord.
+- La vista previa de la bienvenida y la despedida en el panel se ve como en Discord: con el formato del texto (negrita, citas, listas, spoilers…), la mención y la imagen tal como la genera Maple.
+- La bienvenida y la despedida se pueden desactivar sin perder su configuración, desde el panel o desde el menú de `/welcome configure` y `/farewell configure`. `test` sigue funcionando para revisarlas y avisa de que están desactivadas.
+
+### Cambiado
+
+- La política de privacidad explica el panel: qué datos pide a Discord, que tu acceso se guarda solo en el servidor y se revoca al salir, y qué guarda Maple de cada servidor (nombre, icono y los canales de texto que puede ver).
+
+### Corregido
+
+- Un color de fondo corto (`#RGB`) o con transparencia (`#RRGGBBAA`) impedía enviar la bienvenida o la despedida en formato embed.
+- Un nombre de servidor con ciertos símbolos, como `$&`, estropeaba el texto de la bienvenida.
+- Si la imagen de fondo de la bienvenida deja de cargar (los enlaces de archivos adjuntos de Discord caducan), Maple la envía con el color por defecto en vez de no enviar nada.
+- `/welcome` y `/farewell` podían fallar con «La aplicación no respondió» cuando la conexión iba lenta.
+
 ## [5.0.2] - 2026-11-26
 
 ### Añadido
