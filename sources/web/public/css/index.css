@@ -309,8 +309,17 @@ html:not(.js) .theme-toggle {
     display: none;
 }
 
-.nav-shell>.button {
+.nav-shell>.button, .header-actions {
     order: 3;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.main-nav .nav-mobile {
+    display: none;
 }
 
 .button {
@@ -836,8 +845,12 @@ h2 {
 }
 
 @media (max-width: 860px) {
-    .header-action {
+    .header-action, .header-actions {
         display: none;
+    }
+
+    .main-nav .nav-mobile {
+        display: block;
     }
 
     .menu-toggle {

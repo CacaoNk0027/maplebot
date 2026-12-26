@@ -6,6 +6,22 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Sin publicar]
 
+## [5.1.1] - 2026-12-26
+
+### Añadido
+
+- Registros en el [panel de Maple](https://maplebot.fyi/panel): elige desde el navegador el canal por defecto, qué se registra (mensajes, miembros y AutoMod) y, si quieres, un canal distinto para cada registro. Es la misma configuración que `/logs`, así que puedes usar cualquiera de los dos.
+- Página propia para las direcciones que no existen, con Maple y un enlace para volver al inicio.
+
+### Cambiado
+
+- El botón «Panel» está ahora junto a «Invitar» en la portada y te lleva directo a Discord, o a tus servidores si ya habías entrado.
+- El panel explica por qué te pide iniciar sesión de nuevo: si la sesión caducó mientras editabas, avisa de que no se guardó nada.
+
+### Seguridad
+
+- `mongoose` pasa a la `8.24.15` (GHSA-xfcm-rmv3-crmq, GHSA-25v4-hrwm-qj9f y GHSA-5554-xpxf-j3jr) y `ws` a la `8.23.4` (GHSA-37g9-w4hg-h9qr). Maple no usa las opciones de `mongoose` afectadas.
+
 ## [5.1.0] - 2026-12-11
 
 ### Añadido

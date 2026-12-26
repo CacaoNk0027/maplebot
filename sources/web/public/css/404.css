@@ -1,0 +1,85 @@
+/* Página 404 (views/404.html). Lo demás sale de index.css. */
+.nf-main {
+    display: grid;
+    min-height: calc(100vh - 230px);
+    padding: 128px 0 72px;
+    align-items: center;
+    background: linear-gradient(145deg, var(--hero-from) 20%, var(--hero-to) 100%);
+}
+
+.nf-layout {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 420px);
+    gap: 60px;
+    align-items: center;
+    max-width: 1020px;
+}
+
+.nf-title {
+    margin: 0;
+}
+
+.nf-code {
+    display: block;
+    font-size: clamp(110px, 17vw, 200px);
+    font-weight: 800;
+    line-height: .95;
+}
+
+.nf-label {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-top: 20px;
+    color: var(--maple-dark);
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 700;
+    letter-spacing: -.01em;
+}
+
+.nf-label::before {
+    content: '';
+    width: 72px;
+    height: 10px;
+    border-radius: 5px;
+    background: currentColor;
+}
+
+.nf-text {
+    margin: 28px 0 0;
+    font-size: 21px;
+}
+
+.nf-text a {
+    color: var(--maple-dark);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.nf-image {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+@media (max-width: 860px) {
+    .nf-main {
+        padding-top: 110px;
+    }
+
+    .nf-layout {
+        grid-template-columns: 1fr;
+        gap: 36px;
+        justify-items: center;
+        text-align: center;
+    }
+
+    .nf-label {
+        justify-content: center;
+    }
+
+    .nf-image {
+        width: min(300px, 75vw);
+    }
+}

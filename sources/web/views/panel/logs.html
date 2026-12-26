@@ -1,0 +1,78 @@
+<%- include('partials/top.html', { title: `Registros — ${guild.name}` }) %>
+<%- include('partials/guild-head.html') %>
+<%_ const invalid = (name, hint) => (problem && problem.field === name ? ' aria-invalid="true"' : '') + (hint || problem?.field === name ? ` aria-describedby="${[problem?.field === name ? 'problema' : '', hint].filter(Boolean).join(' ')}"` : '') _%>
+<%_ const why = (name) => { if (problem && problem.field === name) { _%>
+                        <p class="pnl-problem" id="problema"><%= problem.text %></p>
+<%_ } } _%>
+<%# Desplegable de canales: el vacío primero, el configurado si no está en la lista, y los demás por categoría. %>
+<%_ const select = (id, name, selected, current, empty, hint) => { _%>
+                        <select id="<%= id %>" name="<%= name %>"<%- invalid(name, hint) %>>
+                            <option value=""<%- selected === '' ? ' selected' : '' %>><%= empty %></option>
+                            <%_ if (current.hidden) { _%>
+                            <option value="<%= current.id %>"<%- selected === current.id ? ' selected' : '' %>><%= current.exists ? 'El canal actual (privado)' : 'El canal actual (ya no existe o Maple no lo ve)' %></option>
+                            <%_ } _%>
+                            <%_ let group = null _%>
+                            <%_ for (const channel of channels) { _%>
+                            <%_ if (channel.category !== group) { _%>
+                            <%- group !== null ? '</optgroup>' : '' %><%_ group = channel.category _%>
+                            <%_ if (group !== null) { _%><optgroup label="<%= group %>"><%_ } _%>
+                            <%_ } _%>
+                            <option value="<%= channel.id %>"<%- selected === channel.id ? ' selected' : '' %>># <%= channel.name %><%= channel.warn ? ' (Maple no puede escribir)' : '' %></option>
+                            <%_ } _%>
+                            <%- group !== null ? '</optgroup>' : '' %>
+                        </select>
+<%_ } _%>
+                <form class="pnl-card" data-guard<%- problem ? ' data-dirty' : '' %> method="post" action="/panel/<%= guild.id %>/registros">
+                    <h2 class="pnl-title">Registros</h2>
+                    <input type="hidden" name="csrf" value="<%= csrf %>">
+                    <%# Huella de lo que había al abrir la página: si cambia antes de guardar, no se pisa. %>
+                    <input type="hidden" name="expected" value="<%= expected %>">
+
+                    <div class="pnl-field">
+                        <label for="canal-defecto">Canal por defecto</label>
+<%_ select('canal-defecto', 'defaultChannel', form.defaultChannel, currentDefault, 'Sin canal por defecto', 'canal-ayuda') _%>
+<%_ why('defaultChannel') _%>
+                        <p class="pnl-hint" id="canal-ayuda">Maple envía aquí cada registro activado que no tenga un canal
+                            propio. Necesita ver el canal, enviar mensajes e insertar enlaces.
+                            <%_ if (!synced) { _%>Maple aún no ha enviado los canales de este servidor. Recarga la página en un minuto.
+                            <%_ } else if (onlyPublic) { _%>Ves los canales públicos. Los privados solo los ve quien tiene el permiso
+                            Administrador; quien no lo tenga puede conservar el canal actual o cambiarlo con
+                            <code translate="no">/logs</code> en Discord.<%_ } _%></p>
+                    </div>
+
+                    <%_ for (const category of catalog) { _%>
+                    <fieldset class="pnl-field">
+                        <legend><%= category.label %></legend>
+                        <%_ if (category.events.some((event) => event.needsMessageContent)) { _%>
+                        <p class="pnl-hint">El texto de un mensaje solo aparece si estaba en la caché de Maple. En canales muy
+                            activos, un mensaje antiguo puede registrarse sin su texto.</p>
+                        <%_ } _%>
+                        <%_ for (const event of category.events) { _%>
+                        <%_ const values = form.events[event.key], id = `canal-${event.key.replace('.', '-')}` _%>
+                        <div class="pnl-log-event">
+                            <label class="pnl-choice">
+                                <input type="checkbox" name="enabled:<%= event.key %>"<%- values.enabled ? ' checked' : '' %>>
+                                <span><strong><%= event.label %></strong><% if (event.hint) { %> <span class="pnl-hint-inline">— <%= event.hint %></span><%_ } _%></span>
+                            </label>
+                            <div class="pnl-subfield">
+                                <label for="<%= id %>">Canal</label>
+<%_ select(id, `channel:${event.key}`, values.channel, currentEvents[event.key], 'El canal por defecto', values.enabled && !values.channel && !form.defaultChannel ? `${id}-aviso` : '') _%>
+<%_ why(`channel:${event.key}`) _%>
+                                <%_ if (values.enabled && !values.channel && !form.defaultChannel) { _%>
+                                <p class="pnl-hint" id="<%= id %>-aviso">Sin canal por defecto, este registro no se envía hasta que
+                                    elijas uno.</p>
+                                <%_ } _%>
+                            </div>
+                        </div>
+                        <%_ } _%>
+                    </fieldset>
+                    <%_ } _%>
+
+                    <div class="pnl-actions">
+                        <button class="button" type="submit" data-busy="Guardando…">Guardar registros</button>
+                        <p class="pnl-hint">Maple aplica los cambios en menos de un minuto.</p>
+                    </div>
+                </form>
+            </div>
+        </div>
+<%- include('partials/bottom.html') %>

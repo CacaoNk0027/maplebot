@@ -1,0 +1,87 @@
+<!doctype html>
+<%_ const invite = 'https://discord.com/oauth2/authorize?client_id=821452429409124451&permissions=1477740719158&integration_type=0&scope=applications.commands+bot'
+   const support = 'https://discord.gg/E3kzS5cYzN' _%>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%- include('partials/theme-head.html') %>
+    <meta name="robots" content="noindex">
+    <title>Página no encontrada — Maple Bot</title>
+    <link rel="icon" href="/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+    <link rel="stylesheet" href="/css/index.css?v=<%= assetVersion %>">
+    <link rel="stylesheet" href="/css/404.css?v=<%= assetVersion %>">
+</head>
+
+<body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header class="site-header scrolled">
+        <div class="nav-shell">
+            <a class="brand" href="/" aria-label="Maple, inicio">
+                <img src="/images/mapleavatar-96.webp" alt="" width="44" height="44">
+                <span>Maple</span>
+            </a>
+
+            <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false"
+                aria-controls="main-navigation" data-menu-toggle>
+                <span></span><span></span><span></span>
+            </button>
+
+            <nav class="main-nav" id="main-navigation" aria-label="Navegación principal" data-navigation>
+                <a href="/">Inicio</a>
+                <a href="/comandos">Comandos</a>
+                <a href="<%= support %>" target="_blank" rel="noreferrer">Soporte</a>
+                <%# En móvil los botones de la cabecera se ocultan: el panel pasa al menú. %>
+                <a class="nav-mobile" href="/panel/login" rel="nofollow">Panel</a>
+            </nav>
+
+            <%- include('partials/theme-toggle.html') %>
+            <div class="header-actions">
+                <a class="button button-small" href="<%= invite %>" target="_blank"
+                    rel="noreferrer">Invitar<span class="sr-only"> a Maple</span></a>
+                <%# Directo a Discord, o a los servidores si ya hay sesión. %>
+                <a class="button button-small button-secondary" href="/panel/login" rel="nofollow">Panel</a>
+            </div>
+        </div>
+    </header>
+
+    <main id="contenido" class="nf-main">
+        <div class="page-shell nf-layout">
+            <div>
+                <h1 class="nf-title"><span class="nf-code">404</span> <span class="nf-label">no encontrado</span></h1>
+                <p class="nf-text">¿Te has perdido, viajero? Volvamos a <a href="/">casa</a>.</p>
+            </div>
+            <img class="nf-image" src="/images/maple-404.webp" alt="" width="833" height="840">
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="page-shell footer-layout">
+            <div class="footer-brand">
+                <a class="brand" href="/"><img src="/images/mapleavatar-96.webp" alt="" width="40"
+                        height="40"><span>Maple</span></a>
+                <p>Una compañera para tu comunidad de Discord.</p>
+            </div>
+            <nav aria-label="Enlaces del pie de página">
+                <a href="/#funciones">Funciones</a>
+                <a href="/comandos">Comandos</a>
+                <a href="/panel/login" rel="nofollow">Panel</a>
+                <a href="<%= support %>" target="_blank" rel="noreferrer">Soporte</a>
+                <a href="/donations">Donar</a>
+                <a href="/privacy">Privacidad</a>
+                <a href="/terms">Términos</a>
+            </nav>
+            <p class="copyright">© <%= new Date().getFullYear() %> Maple Bot</p>
+        </div>
+    </footer>
+
+    <script src="/js/index.js?v=<%= assetVersion %>" defer></script>
+    <script src="/js/theme.js?v=<%= assetVersion %>" defer></script>
+</body>
+
+</html>

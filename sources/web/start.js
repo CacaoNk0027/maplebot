@@ -9,6 +9,7 @@ const cors_1 = __importDefault(require("cors"));
 const ejs_1 = __importDefault(require("ejs"));
 const sessions_1 = __importDefault(require("./middlewares/sessions"));
 const https_proxy_1 = __importDefault(require("./middlewares/https_proxy"));
+const not_found_1 = __importDefault(require("./middlewares/not_found"));
 const router_1 = __importDefault(require("./router/router"));
 const sfw_1 = __importDefault(require("./api/categorias/sfw"));
 const db_connect_1 = __importDefault(require("../shared/config/db_connect"));
@@ -69,9 +70,7 @@ function main(modules) {
         app.use(router_1.default);
         app.use('/', express_1.default.static('sources/web/public'));
     }
-    app.all('/*name', (req, res) => {
-        res.status(404).send('Recurso no encontrado');
-    });
+    app.use((0, not_found_1.default)(modules.has('web')));
     app.listen(app.get('port'), () => {
         console.info(`servidor HTTP arrancado (${[...modules].join(' + ')}) en el puerto ${app.get('port')}`);
     });

@@ -11,8 +11,9 @@ const prefix_1 = require("../../shared/bot/prefix");
 const bot_db_1 = require("../panel/bot_db");
 const config_1 = require("../panel/config");
 const notifications_2 = require("../panel/notifications");
+const logs_1 = require("../panel/logs");
 const discord_1 = require("../panel/discord");
-// Panel de Maple (fase 9 de PLAN_5.0.0.md): prefijo, idioma, bienvenida y despedida.
+// Panel de Maple (fase 9 de PLAN_5.0.0.md): prefijo, idioma, bienvenida, despedida y registros.
 //
 // Quién es el usuario y qué administra lo dice Discord (OAuth); dónde está Maple
 // lo dice la foto que escriben las shards (GuildSnapshot). La web no tiene
@@ -61,9 +62,15 @@ router.use((req, res, next) => {
     next();
 });
 function requireLogin(req, res, next) {
-    if (!panelOf(req))
-        return res.redirect('/panel');
-    next();
+    if (panelOf(req))
+        return next();
+    // Salir con la sesión ya caducada no necesita explicación.
+    if (req.path !== '/logout') {
+        setFlash(req, { type: 'error', text: req.method === 'POST'
+                ? 'Tu sesión caducó, así que no se guardó nada. Vuelve a iniciar sesión.'
+                : 'Inicia sesión para abrir esa página. Si ya habías entrado, tu sesión caducó.' });
+    }
+    res.redirect('/panel');
 }
 // Errores de Discord, con un mensaje que diga qué hacer. Ante un 429, una carga
 // (GET) responde una página y no redirige: redirigir a otra carga volvería a
@@ -118,7 +125,8 @@ router.get('/', async (req, res) => {
         handleDiscordError(req, res, error, '/panel');
     }
 });
-router.get('/login', loginLimiter, (req, res) => {
+// La portada enlaza aquí: con sesión abierta lleva a los servidores, sin contar como intento.
+router.get('/login', (req, res, next) => panelOf(req) ? res.redirect('/panel') : next(), loginLimiter, (req, res) => {
     const { panelConfig: config } = req;
     const state = crypto_1.default.randomBytes(16).toString('hex');
     sessionOf(req).panelOAuthState = state;
@@ -168,6 +176,7 @@ router.post('/logout', requireLogin, async (req, res) => {
     await (0, discord_1.revokeToken)(config, panel.token);
     (0, discord_1.forgetUser)(panel.user.id);
     delete sessionOf(req).panel;
+    setFlash(req, { type: 'ok', text: 'Cerraste sesión.' });
     req.session.save(() => res.redirect('/panel'));
 });
 /** El usuario puede configurar este servidor y Maple está en él. */
@@ -294,6 +303,88 @@ router.post(NOTIFICATION_PATHS, requireLogin, async (req, res) => {
         setFlash(req, result === 'conflict' ? { type: 'error', text: CONFLICT }
             : result === 'unchanged' ? { type: 'ok', text: 'No había cambios que guardar.' }
                 : { type: 'ok', text: `${label} guardada. Maple la aplicará en menos de un minuto.` });
+        res.redirect(back);
+    }
+    catch (error) {
+        handleDiscordError(req, res, error, back);
+    }
+});
+function logsPage(req, loaded, stored, expected, form, flash, problem = null) {
+    const panel = panelOf(req);
+    const all = loaded.channels ?? [];
+    const channels = (0, notifications_2.visibleChannels)(all, loaded.isAdmin);
+    const before = (0, logs_1.formOf)(stored);
+    // Un canal ya configurado puede no estar en la lista: borrado, o privado para este usuario.
+    const current = (id) => ({
+        id,
+        hidden: id !== '' && !channels.some((channel) => channel.id === id),
+        exists: all.some((channel) => channel.id === id)
+    });
+    return {
+        user: viewUser(panel),
+        csrf: panel.csrf,
+        guild: loaded.guild,
+        section: 'logs',
+        form,
+        problem,
+        expected,
+        catalog: (0, logs_1.logCatalog)(),
+        synced: loaded.channels !== null,
+        onlyPublic: !loaded.isAdmin && channels.length < all.length,
+        channels: channels.map((channel) => ({ ...channel, warn: (0, logs_1.missingPermissions)(channel).length > 0 })),
+        currentDefault: current(before.defaultChannel),
+        currentEvents: Object.fromEntries(Object.entries(before.events).map(([key, value]) => [key, current(value.channel)])),
+        flash
+    };
+}
+router.get('/:guildId/registros', requireLogin, async (req, res) => {
+    const guildId = String(req.params.guildId);
+    if (!GUILD_ID.test(guildId))
+        return res.status(404).render('panel/unavailable.html', { reason: 'notfound' });
+    try {
+        const loaded = await loadGuild(req, guildId, false);
+        if ('error' in loaded) {
+            setFlash(req, absentOrForbidden(loaded.error, false));
+            return res.redirect('/panel');
+        }
+        const stored = await (0, logs_1.loadLogs)((0, bot_db_1.botModels)(req.panelConfig.botDatabaseUri), guildId);
+        res.render('panel/logs.html', logsPage(req, loaded, stored, (0, logs_1.fingerprint)(stored), (0, logs_1.formOf)(stored), takeFlash(req)));
+    }
+    catch (error) {
+        handleDiscordError(req, res, error, `/panel/${guildId}/registros`);
+    }
+});
+router.post('/:guildId/registros', requireLogin, async (req, res) => {
+    const guildId = String(req.params.guildId);
+    if (!GUILD_ID.test(guildId))
+        return res.status(404).render('panel/unavailable.html', { reason: 'notfound' });
+    if (!sameToken(req.body?.csrf, panelOf(req).csrf))
+        return res.status(403).render('panel/unavailable.html', { reason: 'csrf' });
+    const back = `/panel/${guildId}/registros`;
+    try {
+        // Sin caché: pudo perder el permiso desde que abrió la página.
+        const loaded = await loadGuild(req, guildId, true);
+        if ('error' in loaded) {
+            setFlash(req, absentOrForbidden(loaded.error, true));
+            return res.redirect('/panel');
+        }
+        const models = (0, bot_db_1.botModels)(req.panelConfig.botDatabaseUri);
+        const stored = await (0, logs_1.loadLogs)(models, guildId);
+        const expected = typeof req.body?.expected === 'string' ? req.body.expected : '';
+        const form = (0, logs_1.readForm)(req.body);
+        if ((0, logs_1.fingerprint)(stored) !== expected) {
+            setFlash(req, { type: 'error', text: CONFLICT });
+            return res.redirect(back);
+        }
+        const problem = (0, logs_1.validate)(form, stored, loaded.channels ?? [], loaded.isAdmin);
+        if (problem) {
+            // Se vuelve a pintar lo que eligió, en vez de redirigir y perderlo.
+            return res.status(422).render('panel/logs.html', logsPage(req, loaded, stored, expected, form, { type: 'error', text: `${problem.text} No se guardó nada.` }, problem));
+        }
+        const result = await (0, logs_1.saveLogs)(models, guildId, form, expected);
+        setFlash(req, result === 'conflict' ? { type: 'error', text: CONFLICT }
+            : result === 'unchanged' ? { type: 'ok', text: 'No había cambios que guardar.' }
+                : { type: 'ok', text: 'Registros guardados. Maple los aplicará en menos de un minuto.' });
         res.redirect(back);
     }
     catch (error) {

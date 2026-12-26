@@ -20,6 +20,11 @@
     font-size: 19px;
 }
 
+.pnl-lead a {
+    color: var(--ink);
+    text-decoration: underline;
+}
+
 .pnl-head .pnl-lead {
     margin-bottom: 36px;
 }
@@ -27,30 +32,6 @@
 .pnl-head .eyebrow a {
     text-decoration: underline;
     text-underline-offset: 3px;
-}
-
-.pnl-facts {
-    display: grid;
-    gap: 10px;
-    max-width: 640px;
-    margin: 36px 0 0;
-    padding: 0;
-    color: var(--muted);
-    list-style: none;
-}
-
-.pnl-facts li {
-    position: relative;
-    padding-left: 26px;
-}
-
-.pnl-facts li::before {
-    content: "✓";
-    content: "✓" / "";
-    position: absolute;
-    left: 0;
-    color: var(--forest-ink);
-    font-weight: 800;
 }
 
 /* Avisos tras guardar o fallar */
@@ -307,6 +288,15 @@
     display: block;
     margin-bottom: 8px;
     font-weight: 700;
+}
+
+.pnl-log-event + .pnl-log-event {
+    margin-top: 22px;
+}
+
+.pnl-log-event .pnl-subfield {
+    margin-top: 10px;
+    padding-left: 14px;
 }
 
 .pnl-colors {

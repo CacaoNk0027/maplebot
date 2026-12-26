@@ -1,15 +1,11 @@
 <%- include('partials/top.html', { title: 'Iniciar sesión' }) %>
+        <%# La portada va directa a Discord (/panel/login). Aquí se llega al salir, al cancelar, si
+            algo falla o si la sesión caducó: no redirijas a Discord desde /panel, o sería un bucle. %>
         <section class="pnl-hero">
             <p class="eyebrow"><span></span> Panel de Maple</p>
-            <h1>Configura Maple sin escribir comandos.</h1>
-            <p class="pnl-lead">Entra con tu cuenta de Discord para ver los servidores que administras y cambiar el
-                prefijo, el idioma, la bienvenida y la despedida de Maple en cada uno.</p>
+            <h1>Entra para configurar Maple.</h1>
+            <p class="pnl-lead">Solo pedimos tu nombre de usuario y la lista de tus servidores; nunca tu correo ni tus
+                mensajes. Más detalles en la <a href="/privacy">política de privacidad</a>.</p>
             <a class="button" href="/panel/login">Iniciar sesión con Discord</a>
-            <ul class="pnl-facts">
-                <li>Solo pedimos tu nombre de usuario y la lista de tus servidores; nunca tu correo ni tus mensajes.</li>
-                <li>Verás los servidores donde tienes el permiso <strong>Gestionar servidor</strong>.</li>
-                <li>Tu sesión caduca a las dos horas sin usarla. Puedes salir cuando quieras y retirar el acceso desde los ajustes de
-                    Discord, en <em>Aplicaciones autorizadas</em>.</li>
-            </ul>
         </section>
 <%- include('partials/bottom.html') %>

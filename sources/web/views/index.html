@@ -41,15 +41,17 @@
                 <a href="#historia">Historia</a>
                 <a href="/comandos">Comandos</a>
                 <a href="<%= support %>" target="_blank" rel="noreferrer">Soporte</a>
-                <a href="/panel">Panel</a>
+                <%# En móvil los botones de la cabecera se ocultan: el panel pasa al menú. %>
+                <a class="nav-mobile" href="/panel/login" rel="nofollow">Panel</a>
             </nav>
 
             <%- include('partials/theme-toggle.html') %>
-            <a class="button button-small header-action"
-                href="<%= invite %>"
-                target="_blank" rel="noreferrer">
-                Invitar a Maple
-            </a>
+            <div class="header-actions">
+                <a class="button button-small" href="<%= invite %>" target="_blank"
+                    rel="noreferrer">Invitar<span class="sr-only"> a Maple</span></a>
+                <%# Directo a Discord, o a los servidores si ya hay sesión. %>
+                <a class="button button-small button-secondary" href="/panel/login" rel="nofollow">Panel</a>
+            </div>
         </div>
     </header>
 
@@ -200,7 +202,7 @@
             <nav aria-label="Enlaces del pie de página">
                 <a href="#funciones">Funciones</a>
                 <a href="/comandos">Comandos</a>
-                <a href="/panel">Panel</a>
+                <a href="/panel/login" rel="nofollow">Panel</a>
                 <a href="<%= support %>" target="_blank" rel="noreferrer">Soporte</a>
                 <a href="/donations">Donar</a>
                 <a href="/privacy">Privacidad</a>

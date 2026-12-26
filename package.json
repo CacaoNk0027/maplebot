@@ -1,6 +1,6 @@
 {
   "name": "maplebot",
-  "version": "5.1.0",
+  "version": "5.1.1",
   "description": "Bot bilingüe y multifuncional de Discord con automoderación, registros configurables, moderación, utilidades, acciones, reacciones y aplicación web.",
   "main": "sources/index.js",
   "type": "commonjs",
@@ -41,7 +41,7 @@
     "express-session": "^1.19.0",
     "hex-color-regex": "^1.1.0",
     "moment": "^2.31.0",
-    "mongoose": "^8.24.8",
+    "mongoose": "^8.24.15",
     "ms": "^2.1.3",
     "neekuro": "^2.3.0",
     "systeminformation": "^5.33.19"
